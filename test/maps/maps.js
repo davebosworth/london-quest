@@ -37,7 +37,59 @@ function updateGame(p){
  return !!target&&(!active||(!collected&&['nearby','ready','uncertain'].includes(discoveryState)));
 }
 function setTarget(xy){target=xy;collected=false;sync();}
-function foldMap(folded){panel.classList.toggle('map-sealed',folded);$('fold').textContent=folded?'Unfold map':'Mischief managed · Fold map';$('fold-cover').hidden=!folded;const mapEl=$('map');mapEl.inert=folded;if(!folded){requestAnimationFrame(()=>{map?.resize();});}}
+let foldBusy=false,foldToken=0;
+function captureFoldSnapshot(){
+ const renderer=map,stage=$('fold-stage');
+ if(!renderer){stage.classList.add('no-snapshot');return Promise.resolve(false);}
+ return new Promise(resolve=>{
+  let done=false,timer;
+  const finish=()=>{
+   if(done)return;done=true;clearTimeout(timer);try{renderer.off('render',finish);}catch{}
+   let ok=false;
+   try{
+    const source=renderer.getCanvas(),w=source.width,h=source.height,mid=Math.floor(w/2);
+    if(mid<1||h<1)throw Error('Map canvas is empty');
+    for(const [id,x,width] of [['fold-left',0,mid],['fold-right',mid,w-mid]]){
+     const canvas=$(id);canvas.width=width;canvas.height=h;
+     const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+     ctx.drawImage(source,x,0,width,h,0,0,width,h);
+     // Include the visible live position on the snapshot, not a guessed location.
+     if(validFix()){const xy=renderer.project([fix.coords.longitude,fix.coords.latitude]),scaleX=w/source.clientWidth,scaleY=h/source.clientHeight;const px=xy.x*scaleX-x,py=xy.y*scaleY;
+       if(px>=-12*scaleX&&px<=width+12*scaleX&&py>=0&&py<=h){ctx.save();ctx.fillStyle='#f3d8a1';ctx.strokeStyle='#75451f';ctx.lineWidth=2*scaleX;ctx.beginPath();ctx.ellipse(px,py,8*scaleX,8*scaleY,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+     }
+    }
+    ok=true;
+   }catch(e){console.warn('Map fold snapshot unavailable',e);}
+   stage.classList.toggle('no-snapshot',!ok);resolve(ok);
+  };
+  timer=setTimeout(finish,350);
+  try{renderer.once('render',finish);renderer.triggerRepaint();}catch{finish();}
+ });
+}
+function resetFold(){
+ ++foldToken;foldBusy=false;panel.classList.remove('map-sealed','map-folding');$('fold-stage').hidden=true;$('fold-cover').disabled=true;$('map').inert=false;
+ $('fold').textContent='Mischief managed · Fold map';$('fold').setAttribute('aria-expanded','true');$('fold').disabled=!artifactMode()||theme!=='marauder';
+}
+async function foldMap(folded,force=false){
+ if(force){resetFold();return;}
+ if(foldBusy||!artifactMode()||theme!=='marauder'||panel.classList.contains('map-sealed')===folded)return;
+ foldBusy=true;const token=++foldToken,stage=$('fold-stage'),cover=$('fold-cover'),button=$('fold');
+ button.disabled=true;cover.disabled=true;
+ await captureFoldSnapshot();if(token!==foldToken)return;
+ stage.hidden=false;panel.classList.add('map-folding');$('map').inert=true;
+ // Give the open paper its own rendered frame before starting the hinged rotation.
+ void stage.offsetWidth;
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ if(token!==foldToken)return;
+ panel.classList.toggle('map-sealed',folded);
+ button.textContent=folded?'Unfold map':'Mischief managed · Fold map';button.setAttribute('aria-expanded',String(!folded));
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ await new Promise(resolve=>setTimeout(resolve,reduced?0:900));
+ if(token!==foldToken)return;
+ foldBusy=false;panel.classList.remove('map-folding');button.disabled=false;cover.disabled=!folded;
+ if(!folded){stage.hidden=true;$('map').inert=false;requestAnimationFrame(()=>map?.resize());button.focus({preventScroll:true});}
+}
+
 
 function sync(){const p=validFix()?[fix.coords.longitude,fix.coords.latitude]:null,features=[];
  // GPS diagnostics must never depend on the map renderer.
@@ -72,7 +124,7 @@ $('fold-cover').onclick=()=>foldMap(false);
 window.addEventListener('pageshow',()=>sync());
 $('expand').onclick=()=>{const expanded=panel.classList.toggle('expanded');$('expand').textContent=expanded?'Close expanded map':'Expand map';requestAnimationFrame(()=>map?.resize());};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('expanded'))$('expand').click();});
-function themeUI(){panel.dataset.theme=theme;panel.dataset.level=theme==='standard'?'0':$('style-level').value;$('style-level').disabled=theme==='standard';$('themed-fonts').disabled=theme==='standard'||$('style-level').value==='0';text('map-title',artifactMode()?(theme==='marauder'?"The Marauder’s Map":"THE OVERWORLD · QUEST MAP"):titles[theme]);$('trail').disabled=!artifactMode();document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===theme)));$('blocks').disabled=theme!=='minecraft';$('fog').disabled=!artifactMode()||theme!=='minecraft'||$('blocks').checked;$('discovery').disabled=!artifactMode();$('fold').disabled=!artifactMode()||theme!=='marauder';if($('fold').disabled)foldMap(false);updateSymbols();sync();}
+function themeUI(){panel.dataset.theme=theme;panel.dataset.level=theme==='standard'?'0':$('style-level').value;$('style-level').disabled=theme==='standard';$('themed-fonts').disabled=theme==='standard'||$('style-level').value==='0';text('map-title',artifactMode()?(theme==='marauder'?"The Marauder’s Map":"THE OVERWORLD · QUEST MAP"):titles[theme]);$('trail').disabled=!artifactMode();document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===theme)));$('blocks').disabled=theme!=='minecraft';$('fog').disabled=!artifactMode()||theme!=='minecraft'||$('blocks').checked;$('discovery').disabled=!artifactMode();$('fold').disabled=!artifactMode()||theme!=='marauder';if($('fold').disabled)foldMap(false,true);else if(foldBusy)$('fold').disabled=true;updateSymbols();sync();}
 function newStyle(){return QuestMapThemes.style(base,theme,{labels:$('labels').checked,blocks:theme==='minecraft'&&$('blocks').checked,level:Number($('style-level').value),themedFonts:$('themed-fonts').checked});}
 function updateTheme(){themeUI();if(!map||!base)return;clearTimeout(applyTimer);applyTimer=setTimeout(()=>{styleLoading=true;status('Applying '+titles[theme]+' map…');const camera={center:map.getCenter(),zoom:map.getZoom(),bearing:map.getBearing(),pitch:theme==='minecraft'&&$('blocks').checked?42:0};try{map.setStyle(newStyle(),{diff:false});map.jumpTo(camera);}catch(e){styleLoading=false;status('Unable to apply theme: '+e.message,true);}},100);}
 document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{if(theme===b.dataset.style)return;theme=b.dataset.style;updateTheme();});$('labels').onchange=updateTheme;$('blocks').onchange=updateTheme;$('style-level').onchange=updateTheme;$('themed-fonts').onchange=updateTheme;$('trail').onchange=()=>{clearTrailMarkers();drawTrail();};
