@@ -54,28 +54,37 @@
 .map-panel.expanded .game-tools{margin:3px 0}.map-panel.expanded .game-tools>.note{display:none}.map-panel.expanded .quest-hotbar span{aspect-ratio:auto;min-height:25px;font-size:18px}.map-panel.expanded .inventory-header{margin-bottom:3px}
 @media(prefers-reduced-motion:reduce){.destination-marker.quest-discovery:before,.artifact-decoration{animation:none!important}}
 
-/* V7: physical two-leaf paper fold. The map stays mounted; only the fold stage moves. */
+/* V8: quarter fold, with independent vertical and horizontal hinges. */
 .fold-stage{position:absolute;inset:0;z-index:8;overflow:hidden;perspective:1300px;perspective-origin:50% 44%;background:radial-gradient(ellipse at 50% 42%,#5b3a25,#2d201b 82%);isolation:isolate}
 .fold-stage[hidden]{display:none!important}
-.fold-sheet{position:absolute;inset:0;transform-style:preserve-3d;transform:translateX(0);transition:transform 850ms cubic-bezier(.45,.04,.22,1)}
+.fold-sheet{position:absolute;inset:0;transform-style:preserve-3d;transform:translate(0,0);transition:transform 720ms cubic-bezier(.45,.04,.22,1)}
+.fold-row{position:absolute;left:0;right:0;height:50%;transform-style:preserve-3d}
+.fold-top{top:0}
+.fold-bottom{top:50%;transform-origin:50% 0;transform:rotateX(0deg);transition:transform 720ms cubic-bezier(.45,.04,.22,1)}
 .fold-leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d}
 .fold-left{left:0}
-.fold-right{left:50%;transform-origin:0 50%;transform:rotateY(0deg);transition:transform 850ms cubic-bezier(.45,.04,.22,1);z-index:2}
+.fold-right{left:50%;transform-origin:0 50%;transform:rotateY(0deg);transition:transform 720ms cubic-bezier(.45,.04,.22,1)}
 .fold-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#e2c18c}
 .fold-front canvas{display:block;width:100%;height:100%;max-width:none;object-fit:fill;background:transparent}
-.fold-front:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 15px #69451f55;border:1px solid #815832; background:linear-gradient(90deg,transparent 92%,#6f472323 100%)}
-.fold-right .fold-front:after{background:linear-gradient(90deg,#70492338,transparent 8%);box-shadow:inset 0 0 15px #69451f55}
+.fold-front:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 12px #69451f55;border:1px solid #815832}
+.fold-left .fold-front:after{background:linear-gradient(90deg,transparent 93%,#6f472328)}
+.fold-right .fold-front:after{background:linear-gradient(90deg,#70492338,transparent 8%)}
+.fold-top .fold-front:after{border-bottom:2px solid #80563299}
+.fold-bottom .fold-front:after{border-top:2px solid #80563299}
 .fold-back{transform:rotateY(180deg);background:linear-gradient(91deg,#ae7c43 0%,#e8c589 7%,#efdaa9 50%,#dbb17a 94%,#99703e);box-shadow:inset 0 0 24px #83511e66}
-.fold-back .fold-cover{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border:4px double #8b6133;padding:8px;gap:12px;background:radial-gradient(ellipse at 40% 36%,#f4dfb0,#dab47e 80%);box-shadow:inset 0 0 23px #73451d77;overflow:hidden}
-.fold-back .fold-cover:disabled{opacity:1;cursor:default}
-.fold-back .fold-cover span{font-size:clamp(24px,9vw,42px)}
-.fold-back .fold-cover strong{font-size:clamp(17px,4.8vw,31px);line-height:1.1;text-align:center}
-.fold-back .fold-cover small{font-size:clamp(10px,3vw,15px);text-align:center}
+.fold-paper-ornament{position:absolute;inset:7px;border:3px double #956b3c;display:grid;place-items:center;color:#967041;font-size:clamp(20px,6vw,38px)}
+.fold-quarter-cover{position:absolute;left:0;top:0;width:50%;height:100%;transform:rotateX(180deg) translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(100deg,#b78c52,#f0d7a3 10%,#e7c48c 92%,#996c3d);box-shadow:inset 0 0 15px #80532d88}
+.fold-quarter-cover .fold-cover{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);border:3px double #8b6133;padding:5px;gap:clamp(2px,1.5vh,9px);background:radial-gradient(ellipse at 40% 36%,#f4dfb0,#dab47e 80%);box-shadow:inset 0 0 16px #73451d77;overflow:hidden}
+.fold-quarter-cover .fold-cover:disabled{opacity:1;cursor:default}
+.fold-quarter-cover .fold-cover span{font-size:clamp(17px,6vw,30px);line-height:1}
+.fold-quarter-cover .fold-cover strong{font-size:clamp(13px,3.9vw,24px);line-height:1.08;text-align:center}
+.fold-quarter-cover .fold-cover small{font-size:clamp(9px,2.8vw,12px);text-align:center}
 .fold-stage .fold-credit{position:absolute;bottom:3px;left:4px;z-index:5;color:#f5dfbe;background:#3d2d24e0;font-size:9px;padding:1px 4px;pointer-events:none}
-.map-sealed .fold-sheet{transform:translateX(25%)}
-.map-sealed .fold-right{transform:rotateY(-180deg)}
-.map-sealed .fold-left{filter:drop-shadow(1px 4px 5px #1a100b88)}
+.fold-phase-1 .fold-sheet{transform:translate(25%,0)}
+.fold-phase-1 .fold-right{transform:rotateY(-180deg) translateZ(-1px)}
+.fold-phase-2 .fold-sheet{transform:translate(25%,25%)}
+.fold-phase-2 .fold-bottom{transform:rotateX(180deg) translateZ(-3px)}
 .map-folding .map-frame #map,.map-folding .artifact-decoration,.map-folding .map-title,.map-folding .map-reticle{visibility:hidden}
 .fold-stage.no-snapshot .fold-front{background:repeating-linear-gradient(0deg,#ecd1a0 0px,#ecd1a0 26px,#b58c5540 27px,#ecd1a0 28px)}
 .fold-stage.no-snapshot .fold-front canvas{visibility:hidden}
-@media(prefers-reduced-motion:reduce){.fold-sheet,.fold-right{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.fold-sheet,.fold-right,.fold-bottom{transition:none!important}}
