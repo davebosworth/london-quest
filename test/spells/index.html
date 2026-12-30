@@ -11,5 +11,5 @@ function pos(e){let r=canvas.getBoundingClientRect();return [Math.max(0,Math.min
 function reset(){path=[];active=null;paint();status('result','Draw the whole symbol in one stroke.');$('score').textContent='—';}
 canvas.onpointerdown=e=>{if(active!==null)return;active=e.pointerId;canvas.setPointerCapture(active);path=[pos(e)];paint();};
 canvas.onpointermove=e=>{if(e.pointerId!==active)return;for(const v of e.getCoalescedEvents?.()||[e]){if(path.length<3000)path.push(pos(v));}paint();};
-canvas.onpointerup=e=>{if(e.pointerId!==active)return;path.push(pos(e));active=null;paint();let s=recognize(path,shapes[$('shape').value]);$('score').textContent=s+'%';status('result',s>=68?'Spell cast! Magic unlocked.':'Almost! Try tracing the entire shape a little more closely.',s>=68?'success':'error');if(s>=68)chime();};
+canvas.onpointerup=e=>{if(e.pointerId!==active)return;path.push(pos(e));active=null;paint();let s=recognize(path,shapes[$('shape').value]);$('score').textContent=s+'%';status('result',s>=78?'Spell cast! Magic unlocked.':'Almost! Try tracing the entire shape a little more closely.',s>=78?'success':'error');if(s>=78)chime();};
 canvas.onpointercancel=reset;$('shape').onchange=reset;$('clear').onclick=reset;$('hint').onclick=()=>{hint=!hint;$('hint').textContent=hint?'Hide outline':'Show outline';paint();};reset();</script></body></html>
