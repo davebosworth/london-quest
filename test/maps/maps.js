@@ -22,7 +22,7 @@ function discoveryMode(){return artifactMode()&&$('discovery').checked;}
 function fogMode(){return artifactMode()&&theme==='minecraft'&&!$('blocks').checked&&$('fog').checked;}
 function updateSymbols(){
  if(userMarker){userMarker.symbol.textContent=positionSymbols[theme];userMarker.name.textContent=artifactMode()?QuestSettings.display():'';}
- if(destMarker){destMarker.symbol.textContent=discoveryMode()?(discoveryState==='ready'?(theme==='minecraft'?'▣':'✦'):'?'):destinationSymbols[theme];destMarker.name.textContent=discoveryMode()?(discoveryState==='ready'?'Treasure found':'Mystery nearby'):'';destMarker.el.classList.toggle('quest-discovery',discoveryMode());destMarker.el.classList.toggle('quest-ready',discoveryState==='ready');}
+ if(destMarker){destMarker.symbol.textContent=discoveryMode()?(discoveryState==='ready'?(theme==='minecraft'?'▣':'✕'):'?'):destinationSymbols[theme];destMarker.name.textContent=discoveryMode()?(discoveryState==='ready'?'Treasure found':'Mystery nearby'):(artifactMode()?'Test destination':'');destMarker.el.classList.toggle('quest-discovery',discoveryMode());destMarker.el.classList.toggle('quest-ready',discoveryState==='ready');}
 }
 function updateGame(p){
  const active=discoveryMode(),d=p&&target?distance(p,target):null;
