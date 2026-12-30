@@ -20,8 +20,9 @@ function drawTrail(){if(!map)return;if(!artifactMode()||!$('trail').checked||tra
 function recordTrail(p){if(!Number.isFinite(p.coords.accuracy)||p.coords.accuracy>30)return;const xy=[p.coords.longitude,p.coords.latitude],prev=trail.at(-1);if(!prev||distance(prev,xy)>=Math.max(10,p.coords.accuracy)){if(trail.length>=18){trail.shift();clearTrailMarkers();}trail.push(xy);}}
 function discoveryMode(){return artifactMode()&&$('discovery').checked;}
 function fogMode(){return artifactMode()&&theme==='minecraft'&&!$('blocks').checked&&$('fog').checked;}
+function mapAdventurerLabel(){const names=QuestSettings.get();return [names.magic||'Keeper of Magic',names.explorer||'Explorer'].join(' & ');}
 function updateSymbols(){
- if(userMarker){userMarker.symbol.textContent=positionSymbols[theme];userMarker.name.textContent=artifactMode()?QuestSettings.display():'';}
+ if(userMarker){userMarker.symbol.textContent=positionSymbols[theme];userMarker.name.textContent=artifactMode()?mapAdventurerLabel():'';}
  if(destMarker){destMarker.symbol.textContent=discoveryMode()?(discoveryState==='ready'?(theme==='minecraft'?'▣':'✕'):'?'):destinationSymbols[theme];destMarker.name.textContent=discoveryMode()?(discoveryState==='ready'?'Treasure found':'Mystery nearby'):(artifactMode()?'Test destination':'');destMarker.el.classList.toggle('quest-discovery',discoveryMode());destMarker.el.classList.toggle('quest-ready',discoveryState==='ready');}
 }
 function updateGame(p){
