@@ -69,14 +69,7 @@ function style(base,theme,options={}){
    if(level===3){
      const b=s.layers.find(l=>l.type==='fill'&&l['source-layer']==='building');
      if(b){const shadow={id:'quest-artifact-building-shadow',type:'fill',source:b.source,'source-layer':b['source-layer'],minzoom:14,paint:{'fill-color':theme==='marauder'?'#64401e':'#423525','fill-opacity':.38,'fill-translate':[3,4],'fill-translate-anchor':'viewport'}};if(b.filter)shadow.filter=clone(b.filter);s.layers.splice(s.layers.indexOf(b),0,shadow);}
-     const poi=s.layers.find(l=>l.type==='symbol'&&l['source-layer']==='poi');
-     if(poi){
-       const types=['place_of_worship','church','cathedral','castle','monument','memorial','historic','museum','park','garden','station','railway','town_hall','library'];
-       const key=['coalesce',['get','subclass'],['get','class'],''];
-       const choose=['match',key,['place_of_worship','church','cathedral','castle'],'quest-emblem-'+theme+'-tower',['park','garden'],'quest-emblem-'+theme+'-tree',['station','railway'],'quest-emblem-'+theme+'-station','quest-emblem-'+theme+'-star'];
-       const emblem={id:'quest-artifact-emblems',type:'symbol',source:poi.source,'source-layer':poi['source-layer'],minzoom:15.5,filter:['any',['in',['get','class'],['literal',types]],['in',['get','subclass'],['literal',types]]],layout:{'icon-image':choose,'icon-size':['interpolate',['linear'],['zoom'],15.5,.65,18,1.05],'icon-allow-overlap':false,'icon-padding':12},paint:{'icon-opacity':.95}};
-       s.layers.push(emblem);
-     }
+     // No automatic POI icons in themed maps: only explicit quest targets should look collectible.
    }
    // Use the existing building source and retain street labels above the blocks.
    if(theme==='minecraft'&&options.blocks){
