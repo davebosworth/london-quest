@@ -16,6 +16,8 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 function category(l){return ((l['source-layer']||'')+' '+l.id).toLowerCase();}
 function style(base,theme,options={}){
  const s=clone(base),level=Math.max(0,Math.min(3,Number(options.level)||0)),p=level===3?artifact[theme]:level>0?dramatic[theme]:palettes[theme],labels=options.labels!==false;
+ const themedFonts=!!p&&options.themedFonts!==false&&level>0;
+ if(themedFonts)delete s.glyphs; // MapLibre >=5.11 uses CSS/local fonts in the absence of a glyphs URL.
  if(p){
    s.name=theme==='minecraft'?'London Quest — Overworld':'London Quest — Marauder';
    for(const l of s.layers){
@@ -35,7 +37,15 @@ function style(base,theme,options={}){
        if(road&&!rail){layout['line-cap']=level&&theme==='minecraft'?'square':'round';layout['line-join']=theme==='minecraft'?'miter':'round';if(level&&/path|pedestrian|footway|track|cycleway/.test(l.id)&&!casing)paint['line-dasharray']=theme==='marauder'?[1,1.2]:[2,1];}
      }
      if(l.type==='symbol'){
-       if(layout['text-field']){paint['text-color']=water?p.waterLine:park?p.parkLabel:p.label;paint['text-halo-color']=p.halo;paint['text-halo-width']=1.5;paint['text-halo-blur']=0;paint['text-opacity']=1;}
+       if(layout['text-field']){
+         if(themedFonts){
+           layout['text-font']=theme==='minecraft'?['Pixelify Sans','monospace']:['IM Fell English','Georgia','serif'];
+           // The base style may use formatted sections with explicit font overrides.
+           // Retain their text and other formatting but use the themed font consistently.
+           const retheme=value=>Array.isArray(value)?value.map(retheme):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,v])=>[key,key==='text-font'?['literal',layout['text-font']]:retheme(v)])):value;
+           layout['text-field']=retheme(layout['text-field']);
+         }
+         paint['text-color']=water?p.waterLine:park?p.parkLabel:p.label;paint['text-halo-color']=p.halo;paint['text-halo-width']=1.5;paint['text-halo-blur']=0;paint['text-opacity']=1;}
        if(layout['icon-image']){paint['icon-opacity']=0;}
        if(!layout['text-field']||/poi|housenumber|airport|aerodrome/.test(k))layout.visibility='none';
      }
