@@ -32,3 +32,24 @@
 .quest-footstep .block-step{display:none}.map-panel[data-theme=minecraft] .quest-footstep{color:#eee0ac;filter:drop-shadow(1px 1px #254328)}.map-panel[data-theme=minecraft] .quest-footstep .block-step{display:block}.map-panel[data-theme=minecraft] .quest-footstep .ink-step{display:none}
 @keyframes quest-step-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.quest-footstep svg{animation:none}}
+
+/* V6: only deliberate quest targets, names, and exploratory gameplay. */
+.map-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.9rem}
+.quest-fog{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:1}.quest-fog[hidden]{display:none!important}
+.maplibregl-marker{z-index:2}.maplibregl-control-container{position:absolute;inset:0;pointer-events:none;z-index:3}.maplibregl-control-container .maplibregl-ctrl{pointer-events:auto}
+.quest-marker-label{position:absolute;left:50%;top:100%;transform:translate(-50%,3px);white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;padding:3px 7px;border:1px solid #8e6339;background:#f4dcb1;color:#633c20;font:bold .85rem "IM Fell English",Georgia,serif;text-shadow:none;box-shadow:1px 2px 4px #0003}.quest-marker-label:empty{display:none}
+.map-panel[data-theme=minecraft] .quest-marker-label{font:13px "Pixelify Sans",monospace;border:2px solid #d0bf85;color:#f4e3ad;background:#2a4228;box-shadow:2px 2px #182d1d}
+.destination-marker.quest-discovery:before{content:"";position:absolute;inset:-10px;border:2px dashed #a67532;border-radius:50%;background:#f8df9930;animation:quest-ripple 2.4s ease-out infinite;pointer-events:none}
+.destination-marker.quest-discovery .symbol{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3d99c;border:2px solid #8b5e2d;color:#6a3e23;text-shadow:none;font:700 22px Georgia,serif}
+.destination-marker.quest-ready .symbol{background:#f9df80;box-shadow:0 0 14px #ffdc68}
+.map-panel[data-theme=minecraft] .destination-marker.quest-discovery:before{border-radius:0;border-color:#f7db78}.map-panel[data-theme=minecraft] .destination-marker.quest-discovery .symbol{border-radius:0;color:#f9e2a0;background:#744a24;border:3px solid #d2a85d;font:700 24px "Pixelify Sans",monospace}
+@keyframes quest-ripple{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.65);opacity:.05}}
+.game-tools{margin:10px 0 0}.game-inventory{padding:8px;border:1px solid #7d7056;background:#191c27;border-radius:6px}.inventory-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:#eddbb0;margin-bottom:6px}
+.quest-hotbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.quest-hotbar span{display:grid;place-items:center;aspect-ratio:1;background:#383c40;border:2px solid #7f8073;color:#a1a197;font:20px Georgia,serif}.quest-hotbar .collected{color:#f4d378;background:#4f4a33;border-color:#d7b46a}
+.map-panel[data-theme=minecraft] .quest-hotbar span{font:24px "Pixelify Sans",monospace;background:#454a3e;border-color:#8e9482}.map-panel[data-theme=minecraft] .quest-hotbar .collected{background:#345544;border-color:#a9df95;color:#b9f1d2}
+.fold-cover{position:absolute;inset:0;z-index:8;width:100%;height:100%;border:2px solid #926a3a;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:radial-gradient(ellipse at 50% 30%,#f4d9a4,#d7b17a 65%,#a67842);color:#68401f;font-family:"IM Fell English",Georgia,serif;box-shadow:inset 0 0 55px #74431988}.fold-cover[hidden]{display:none}.fold-cover span{font-size:54px}.fold-cover strong{font-size:clamp(24px,7vw,44px);font-weight:400}.fold-cover small{color:inherit;font-size:1rem}
+.map-sealed .map-frame #map{visibility:hidden}.map-sealed .artifact-decoration,.map-sealed .map-title,.map-sealed .map-reticle{visibility:hidden}
+.map-panel[data-theme=marauder][data-level="3"]:not(.map-sealed) .artifact-decoration{animation:unfold-ink .6s ease-out}
+@keyframes unfold-ink{from{opacity:.15;clip-path:inset(0 50%)}to{opacity:1;clip-path:inset(0 0)}}
+.map-panel.expanded .game-tools{margin:3px 0}.map-panel.expanded .game-tools>.note{display:none}.map-panel.expanded .quest-hotbar span{aspect-ratio:auto;min-height:25px;font-size:18px}.map-panel.expanded .inventory-header{margin-bottom:3px}
+@media(prefers-reduced-motion:reduce){.destination-marker.quest-discovery:before,.artifact-decoration{animation:none!important}}
