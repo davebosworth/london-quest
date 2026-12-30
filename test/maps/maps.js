@@ -47,15 +47,15 @@ function captureFoldSnapshot(){
    if(done)return;done=true;clearTimeout(timer);try{renderer.off('render',finish);}catch{}
    let ok=false;
    try{
-    const source=renderer.getCanvas(),w=source.width,h=source.height,mid=Math.floor(w/2);
-    if(mid<1||h<1)throw Error('Map canvas is empty');
-    for(const [id,x,width] of [['fold-left',0,mid],['fold-right',mid,w-mid]]){
-     const canvas=$(id);canvas.width=width;canvas.height=h;
+    const source=renderer.getCanvas(),w=source.width,h=source.height,mid=Math.floor(w/2),halfH=Math.floor(h/2);
+    if(mid<1||halfH<1)throw Error('Map canvas is empty');
+    for(const [id,x,y,width,height] of [['fold-tl',0,0,mid,halfH],['fold-tr',mid,0,w-mid,halfH],['fold-bl',0,halfH,mid,h-halfH],['fold-br',mid,halfH,w-mid,h-halfH]]){
+     const canvas=$(id);canvas.width=width;canvas.height=height;
      const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
-     ctx.drawImage(source,x,0,width,h,0,0,width,h);
+     ctx.drawImage(source,x,y,width,height,0,0,width,height);
      // Include the visible live position on the snapshot, not a guessed location.
-     if(validFix()){const xy=renderer.project([fix.coords.longitude,fix.coords.latitude]),scaleX=w/source.clientWidth,scaleY=h/source.clientHeight;const px=xy.x*scaleX-x,py=xy.y*scaleY;
-       if(px>=-12*scaleX&&px<=width+12*scaleX&&py>=0&&py<=h){ctx.save();ctx.fillStyle='#f3d8a1';ctx.strokeStyle='#75451f';ctx.lineWidth=2*scaleX;ctx.beginPath();ctx.ellipse(px,py,8*scaleX,8*scaleY,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+     if(validFix()){const xy=renderer.project([fix.coords.longitude,fix.coords.latitude]),scaleX=w/source.clientWidth,scaleY=h/source.clientHeight;const px=xy.x*scaleX-x,py=xy.y*scaleY-y;
+       if(px>=-12*scaleX&&px<=width+12*scaleX&&py>=-12*scaleY&&py<=height+12*scaleY){ctx.save();ctx.fillStyle='#f3d8a1';ctx.strokeStyle='#75451f';ctx.lineWidth=2*scaleX;ctx.beginPath();ctx.ellipse(px,py,8*scaleX,8*scaleY,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
      }
     }
     ok=true;
@@ -67,7 +67,7 @@ function captureFoldSnapshot(){
  });
 }
 function resetFold(){
- ++foldToken;foldBusy=false;panel.classList.remove('map-sealed','map-folding');$('fold-stage').hidden=true;$('fold-cover').disabled=true;$('map').inert=false;
+ ++foldToken;foldBusy=false;panel.classList.remove('map-sealed','map-folding','fold-phase-1','fold-phase-2');$('fold-stage').hidden=true;$('fold-cover').disabled=true;$('map').inert=false;
  $('fold').textContent='Mischief managed · Fold map';$('fold').setAttribute('aria-expanded','true');$('fold').disabled=!artifactMode()||theme!=='marauder';
 }
 async function foldMap(folded,force=false){
@@ -75,21 +75,34 @@ async function foldMap(folded,force=false){
  if(foldBusy||!artifactMode()||theme!=='marauder'||panel.classList.contains('map-sealed')===folded)return;
  foldBusy=true;const token=++foldToken,stage=$('fold-stage'),cover=$('fold-cover'),button=$('fold');
  button.disabled=true;cover.disabled=true;
- await captureFoldSnapshot();if(token!==foldToken)return;
- stage.hidden=false;panel.classList.add('map-folding');$('map').inert=true;
- // Give the open paper its own rendered frame before starting the hinged rotation.
- void stage.offsetWidth;
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- if(token!==foldToken)return;
- panel.classList.toggle('map-sealed',folded);
- button.textContent=folded?'Unfold map':'Mischief managed · Fold map';button.setAttribute('aria-expanded',String(!folded));
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- await new Promise(resolve=>setTimeout(resolve,reduced?0:900));
- if(token!==foldToken)return;
- foldBusy=false;panel.classList.remove('map-folding');button.disabled=false;cover.disabled=!folded;
- if(!folded){stage.hidden=true;$('map').inert=false;requestAnimationFrame(()=>map?.resize());button.focus({preventScroll:true});}
+ const pause=()=>new Promise(resolve=>setTimeout(resolve,reduced?0:760));
+ try{
+  if(folded){
+   await captureFoldSnapshot();if(token!==foldToken)return;
+   stage.hidden=false;panel.classList.add('map-folding');$('map').inert=true;
+   void stage.offsetWidth;
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   if(token!==foldToken)return;
+   panel.classList.add('fold-phase-1');
+   await pause();if(token!==foldToken)return;
+   panel.classList.add('fold-phase-2');
+   await pause();if(token!==foldToken)return;
+   panel.classList.add('map-sealed');
+  }else{
+   panel.classList.add('map-folding');panel.classList.remove('map-sealed');
+   panel.classList.remove('fold-phase-2');
+   await pause();if(token!==foldToken)return;
+   panel.classList.remove('fold-phase-1');
+   await pause();if(token!==foldToken)return;
+   stage.hidden=true;$('map').inert=false;
+   requestAnimationFrame(()=>map?.resize());
+  }
+  foldBusy=false;panel.classList.remove('map-folding');button.disabled=false;cover.disabled=!folded;
+  button.textContent=folded?'Unfold map':'Mischief managed · Fold map';button.setAttribute('aria-expanded',String(!folded));
+  if(!folded)button.focus({preventScroll:true});
+ }catch(e){if(token===foldToken)resetFold();console.warn('Map fold failed',e);}
 }
-
 
 function sync(){const p=validFix()?[fix.coords.longitude,fix.coords.latitude]:null,features=[];
  // GPS diagnostics must never depend on the map renderer.
