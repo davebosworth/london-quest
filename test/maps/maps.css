@@ -49,7 +49,33 @@
 .map-panel[data-theme=minecraft] .quest-hotbar span{font:24px "Pixelify Sans",monospace;background:#454a3e;border-color:#8e9482}.map-panel[data-theme=minecraft] .quest-hotbar .collected{background:#345544;border-color:#a9df95;color:#b9f1d2}
 .fold-cover{position:absolute;inset:0;z-index:8;width:100%;height:100%;border:2px solid #926a3a;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:radial-gradient(ellipse at 50% 30%,#f4d9a4,#d7b17a 65%,#a67842);color:#68401f;font-family:"IM Fell English",Georgia,serif;box-shadow:inset 0 0 55px #74431988}.fold-cover[hidden]{display:none}.fold-cover span{font-size:54px}.fold-cover strong{font-size:clamp(24px,7vw,44px);font-weight:400}.fold-cover small{color:inherit;font-size:1rem}
 .map-sealed .map-frame #map{visibility:hidden}.map-sealed .artifact-decoration,.map-sealed .map-title,.map-sealed .map-reticle{visibility:hidden}
-.map-panel[data-theme=marauder][data-level="3"]:not(.map-sealed) .artifact-decoration{animation:unfold-ink .6s ease-out}
-@keyframes unfold-ink{from{opacity:.15;clip-path:inset(0 50%)}to{opacity:1;clip-path:inset(0 0)}}
+
+
 .map-panel.expanded .game-tools{margin:3px 0}.map-panel.expanded .game-tools>.note{display:none}.map-panel.expanded .quest-hotbar span{aspect-ratio:auto;min-height:25px;font-size:18px}.map-panel.expanded .inventory-header{margin-bottom:3px}
 @media(prefers-reduced-motion:reduce){.destination-marker.quest-discovery:before,.artifact-decoration{animation:none!important}}
+
+/* V7: physical two-leaf paper fold. The map stays mounted; only the fold stage moves. */
+.fold-stage{position:absolute;inset:0;z-index:8;overflow:hidden;perspective:1300px;perspective-origin:50% 44%;background:radial-gradient(ellipse at 50% 42%,#5b3a25,#2d201b 82%);isolation:isolate}
+.fold-stage[hidden]{display:none!important}
+.fold-sheet{position:absolute;inset:0;transform-style:preserve-3d;transform:translateX(0);transition:transform 850ms cubic-bezier(.45,.04,.22,1)}
+.fold-leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d}
+.fold-left{left:0}
+.fold-right{left:50%;transform-origin:0 50%;transform:rotateY(0deg);transition:transform 850ms cubic-bezier(.45,.04,.22,1);z-index:2}
+.fold-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#e2c18c}
+.fold-front canvas{display:block;width:100%;height:100%;max-width:none;object-fit:fill;background:transparent}
+.fold-front:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 15px #69451f55;border:1px solid #815832; background:linear-gradient(90deg,transparent 92%,#6f472323 100%)}
+.fold-right .fold-front:after{background:linear-gradient(90deg,#70492338,transparent 8%);box-shadow:inset 0 0 15px #69451f55}
+.fold-back{transform:rotateY(180deg);background:linear-gradient(91deg,#ae7c43 0%,#e8c589 7%,#efdaa9 50%,#dbb17a 94%,#99703e);box-shadow:inset 0 0 24px #83511e66}
+.fold-back .fold-cover{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border:4px double #8b6133;padding:8px;gap:12px;background:radial-gradient(ellipse at 40% 36%,#f4dfb0,#dab47e 80%);box-shadow:inset 0 0 23px #73451d77;overflow:hidden}
+.fold-back .fold-cover:disabled{opacity:1;cursor:default}
+.fold-back .fold-cover span{font-size:clamp(24px,9vw,42px)}
+.fold-back .fold-cover strong{font-size:clamp(17px,4.8vw,31px);line-height:1.1;text-align:center}
+.fold-back .fold-cover small{font-size:clamp(10px,3vw,15px);text-align:center}
+.fold-stage .fold-credit{position:absolute;bottom:3px;left:4px;z-index:5;color:#f5dfbe;background:#3d2d24e0;font-size:9px;padding:1px 4px;pointer-events:none}
+.map-sealed .fold-sheet{transform:translateX(25%)}
+.map-sealed .fold-right{transform:rotateY(-180deg)}
+.map-sealed .fold-left{filter:drop-shadow(1px 4px 5px #1a100b88)}
+.map-folding .map-frame #map,.map-folding .artifact-decoration,.map-folding .map-title,.map-folding .map-reticle{visibility:hidden}
+.fold-stage.no-snapshot .fold-front{background:repeating-linear-gradient(0deg,#ecd1a0 0px,#ecd1a0 26px,#b58c5540 27px,#ecd1a0 28px)}
+.fold-stage.no-snapshot .fold-front canvas{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.fold-sheet,.fold-right{transition:none!important}}
