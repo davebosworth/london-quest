@@ -9,6 +9,6 @@ function get(){try{const raw=root.localStorage.getItem(key);if(!raw)return norma
 function set(value){const data=normalize(value);if(!data.explorer&&!data.magic){clear();return data;}expireCookie();try{root.localStorage.setItem(key,JSON.stringify({...data,expires:Date.now()+ttl}));const saved=get();if(saved.explorer!==data.explorer||saved.magic!==data.magic)throw Error();return saved;}catch{throw Error('Browser storage is unavailable. Allow local site storage to remember names.');}}
 function clear(){expireCookie();try{root.localStorage.removeItem(key);}catch{throw Error('Unable to clear browser storage. Use your browser’s site settings.');}}
 function migrate(){let old;try{const raw=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith(legacy+'='));if(raw)old=normalize(JSON.parse(decodeURIComponent(raw.slice(legacy.length+1))));}catch{}finally{try{expireCookie();}catch{}}if(old&&(old.explorer||old.magic)){try{if(!root.localStorage.getItem(key))set(old);}catch{}}}
-function display(){const a=get();return [a.explorer||'Explorer',a.magic||'Keeper of Magic'].join(' & ');}
+function display(){const a=get();return [a.magic||'Keeper of Magic',a.explorer||'Explorer'].join(' & ');}
 migrate();root.QuestSettings={get,set,clear,display,normalize};
 })(window);
