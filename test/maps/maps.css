@@ -8,3 +8,27 @@
 .map-panel[data-theme=marauder][data-level="2"] .map-title{font-size:1rem;border:3px double #90653d;background:#efd9b1f5}
 .map-panel[data-theme=marauder][data-level="2"] .position-marker .symbol{font-family:Georgia,serif;background:#f0d9ac;border:2px solid #855634}
 .map-panel.expanded .style-intensity{margin-bottom:5px}
+
+/* Level 4: theatrical artifact framing, no loss of access to the other styles. */
+.artifact-decoration{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;color:#795024}
+.map-panel[data-level="3"] .artifact-decoration{display:block}
+.artifact-paper,.artifact-fold{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.artifact-corner{display:none;position:absolute;width:54px;height:54px;opacity:.86}.artifact-corner.tl{left:4px;top:4px}.artifact-corner.tr{right:4px;top:4px;transform:scaleX(-1)}.artifact-corner.bl{left:4px;bottom:4px;transform:scaleY(-1)}.artifact-corner.br{right:4px;bottom:4px;transform:scale(-1)}
+.artifact-rose{position:absolute;width:76px;height:76px;right:12px;bottom:42px;filter:drop-shadow(0 1px 1px #fff0c5);opacity:.95}
+.artifact-world-mark{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold .62rem Georgia,serif;letter-spacing:.16em;background:#ebd2a5c9;padding:4px 8px;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+.map-panel[data-theme=marauder][data-level="3"] .map-frame{border:8px double #6e4726;border-radius:1px;box-shadow:0 0 0 2px #cda76d,0 4px 15px #0007;background:#d6b47f}
+.map-panel[data-theme=marauder][data-level="3"] .artifact-decoration{box-shadow:inset 0 0 55px 7px #62380f70,inset 0 0 12px 2px #64340c75}
+.map-panel[data-theme=marauder][data-level="3"] .artifact-paper{display:block;mix-blend-mode:multiply;opacity:.55}
+.map-panel[data-theme=marauder][data-level="3"] .artifact-fold{display:block;background:linear-gradient(89.7deg,transparent 48.8%,#5c341b16 49.5%,#ffedc53b 50.2%,transparent 51%),linear-gradient(0deg,transparent 48.8%,#6d47201b 49.6%,#ffedc539 50.2%,transparent 51%)}
+.map-panel[data-theme=marauder][data-level="3"] .artifact-corner{display:block}
+.map-panel[data-theme=marauder][data-level="3"] .map-title{top:18px;left:15px;font:bold italic clamp(1rem,4vw,1.25rem) Georgia,serif;letter-spacing:.01em;padding:10px 12px;color:#603518;background:linear-gradient(135deg,#e2bd7d,#f3dbad 32%,#ecd1a0 75%,#dcb77a);border:3px double #815532;box-shadow:2px 3px 4px #693c2355;transform:rotate(-1deg)}
+.map-panel[data-theme=marauder][data-level="3"] .position-marker .symbol{width:28px;height:28px;background:#f2d7a1;border:2px solid #713b20;color:#713b20;font-family:Georgia,serif;box-shadow:0 0 0 2px #f7e1b7}
+.map-panel[data-theme=minecraft][data-level="3"] .map-frame{border:7px solid #4b3929;box-shadow:0 0 0 2px #8ca866,inset 0 0 0 3px #c7aa77;border-radius:0}
+.map-panel[data-theme=minecraft][data-level="3"] .artifact-decoration{box-shadow:inset 0 0 0 3px #b7a77c,inset 0 0 0 6px #3a4f3a55}
+.map-panel[data-theme=minecraft][data-level="3"] .artifact-rose{color:#203e29;image-rendering:pixelated;filter:drop-shadow(2px 2px #273b2c55)}
+.map-panel[data-theme=minecraft][data-level="3"] .artifact-world-mark{font:bold .62rem monospace;background:#31482be8;color:#f2e3ac;border:2px solid #c7b884;box-shadow:2px 2px #273d26}
+.map-panel[data-theme=minecraft][data-level="3"] .map-title{background:#294725;color:#f6e5aa;border:3px solid #d0c089;box-shadow:4px 4px #213824;font:bold .78rem monospace;letter-spacing:.09em}
+.quest-footstep{pointer-events:none!important;color:#74441e;filter:drop-shadow(0 1px 0 #f5d4a1);width:28px;height:34px}.quest-footstep svg{display:block;animation:quest-step-in .45s ease-out both}
+.quest-footstep .block-step{display:none}.map-panel[data-theme=minecraft] .quest-footstep{color:#eee0ac;filter:drop-shadow(1px 1px #254328)}.map-panel[data-theme=minecraft] .quest-footstep .block-step{display:block}.map-panel[data-theme=minecraft] .quest-footstep .ink-step{display:none}
+@keyframes quest-step-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.quest-footstep svg{animation:none}}
